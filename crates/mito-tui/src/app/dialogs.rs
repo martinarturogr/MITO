@@ -15,8 +15,8 @@ use crate::dialogs::{
     ComponentInfoDialog, ConfigurationDialog, Context, DeleteProfileDialog, Dialog,
     DownloadIntegrityDialog, HostDataConfirm, InstallVersionDialog, LongStepDialog,
     ManageProfileDialog, ManifestDialog, OpenApplicationDialog, OpenWithDialog, OperationDialog,
-    Outcome, ProfileChoice, ProtocolDialog, RemoveComponentDialog, Step, ThreadedSession,
-    UnverifiedDownloadsDialog,
+    Outcome, PocketoolsFlow, ProfileChoice, ProtocolDialog, RemoveComponentDialog, Step,
+    ThreadedSession, UnverifiedDownloadsDialog,
 };
 use crate::input::Input;
 use crate::model::describe;
@@ -81,6 +81,8 @@ pub(super) enum Purpose {
     MitoShortcut,
     /// Reclamar protocolos de una aplicación.
     Protocols,
+    /// Pantalla de Pocketools (F10).
+    Pocketools,
     /// Elegir una aplicación del host: la respuesta vuelve por el canal.
     Pick(Sender<Pick>),
     /// Confirmación de los cambios de red; lleva el diagnóstico.
@@ -330,6 +332,19 @@ impl App {
                 }
             }
         }
+    }
+
+    /// «Pocketools»: abre la pantalla de paquetes con el profile actual. Los errores al
+    /// leer los paquetes se muestran dentro del diálogo.
+    pub(super) fn open_pocketools(&mut self) {
+        let dialog = PocketoolsFlow::new(
+            std::sync::Arc::clone(&self.engine),
+            self.current_profile(),
+            std::sync::Arc::clone(&self.integration),
+            Some(self.reports_tx.clone()),
+            &self.tr,
+        );
+        self.push_dialog(dialog, Purpose::Pocketools);
     }
 
     /// `open_configuration`: configuración global (`None`) o de un profile.
