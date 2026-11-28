@@ -1,0 +1,33 @@
+---
+source: crates/mito-tui/src/dialogs/pocketools/tests.rs
+expression: "rig.stable(110, 30)"
+---
+
+     ╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
+     │                                         Editar comando                                       ×  │
+     │                                                                                                 │
+     │ tools · <root>\pocketools\tools                                                                 │
+     │ hello                                                           CMD (.cmd)                    ▼ │
+     │                                                                                                 │
+     │ 1 @echo off                                                                                     │
+     │ 2 echo hello                                                                                    │
+     │ 3                                                                                               │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │ UTF-8 · CMD: %~dp0 · PowerShell: $PSScriptRoot                                                  │
+     │   [ Abrir carpeta ]       [ Guardar ]         [ Guardar y revisar Git ]         [ Cerrar ]      │
+     ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯

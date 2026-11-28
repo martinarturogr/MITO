@@ -1,0 +1,32 @@
+---
+source: crates/mito-tui/src/dialogs/pocketools/tests.rs
+expression: "rig.stable(110, 32)"
+---
+
+
+
+     ╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
+     │                                           POCKETOOLS                                         ×  │
+     │                                                                                                 │
+     │ [ Crear paquete ]                                                                               │
+     │                                                                                                 │
+     │ ─────────────────────────────────────────────────────────────────────────────────────────────── │
+     │ tools                                                                                           │
+     │ My commands                                                                       [ Comandos ]  │
+     │ pocketools/tools                                                                                │
+     │                                                                                                 │
+     │ ─────────────────────────────────────────────────────────────────────────────────────────────── │
+     │ remote                                                                                          │
+     │ Sin sincronizar o pocketool.json no válido                        [ Actualizar ]  [ Comandos ]  │
+     │ https://example.invalid/remote.git                                                              │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │ Compartidas por todos los profiles. Los comandos locales están disponibles al guardar.          │
+     ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯

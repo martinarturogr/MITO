@@ -97,6 +97,7 @@ fn la_barra_lateral_sigue_el_orden_del_original_y_el_titulo_lleva_la_version() {
         "Buscar actualizaciones",
         "Abrir Home",
         "Configuración",
+        "Pocketools",
         "Internet accesible",
     ];
     let mut last = 0;
@@ -106,8 +107,9 @@ fn la_barra_lateral_sigue_el_orden_del_original_y_el_titulo_lleva_la_version() {
             .unwrap_or_else(|| panic!("{label} no aparece tras la posición {last}\n{sidebar}"));
         last += at + label.len();
     }
-    // Sin lo oculto de fases posteriores; «Agregar aplicación del host» es de F8.
-    for hidden in ["Pocketools", "MCP", "Actualizar MITO"] {
+    // Sin lo oculto de fases posteriores; «Agregar aplicación del host» es de F8 y
+    // «Pocketools» de F10.
+    for hidden in ["MCP", "Actualizar MITO"] {
         assert!(!screen.contains(hidden), "{hidden}");
     }
     assert!(screen.contains("Agregar aplicación del host"));
@@ -120,6 +122,7 @@ fn la_barra_lateral_sigue_el_orden_del_original_y_el_titulo_lleva_la_version() {
             "check-updates",
             "open-home",
             "configuration",
+            "pocketools",
             "network-status",
             "browse",
             "host-add",
@@ -587,7 +590,13 @@ fn ocupado_deshabilita_todo_salvo_lo_permitido() {
     ] {
         assert!(!rig.has(id), "{id} debería estar deshabilitado");
     }
-    for id in ["copy-log", "open-home", "home-button", "browse"] {
+    for id in [
+        "copy-log",
+        "open-home",
+        "home-button",
+        "browse",
+        "pocketools",
+    ] {
         assert!(rig.has(id), "{id} debería seguir habilitado");
     }
     rig.settle();

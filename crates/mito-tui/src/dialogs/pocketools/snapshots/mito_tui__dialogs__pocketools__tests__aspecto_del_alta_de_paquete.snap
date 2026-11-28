@@ -1,0 +1,24 @@
+---
+source: crates/mito-tui/src/dialogs/pocketools/tests.rs
+expression: "rig.stable(110, 24)"
+---
+
+
+
+
+     ╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
+     │                                   Crear carpeta de Pocketools                                ×  │
+     │                                                                                                 │
+     │ tools                                                                                           │
+     │                                                                                                 │
+     │ La carpeta se creará dentro de pocketools de MITO.                                              │
+     │ <root>\pocketools\tools                                                                         │
+     │ Descripción del paquete                                                                         │
+     │                                                                                                 │
+     │ [ ] Gestionar con Git                                                                           │
+     │ URL Git HTTP/HTTPS                                                                              │
+     │                                                                                                 │
+     │ El repositorio remoto debe existir. MITO no crea repositorios en el servidor.                   │
+     │                [ Crear carpeta ]                                 [ Cancelar ]                   │
+     │                                                                                                 │
+     ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
