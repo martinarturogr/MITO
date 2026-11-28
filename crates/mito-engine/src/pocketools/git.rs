@@ -743,7 +743,7 @@ mod tests {
         let limit = "El repositorio excede los límites de un paquete de scripts.";
         assert_eq!(validate_tree(&big, folder).unwrap_err().to_string(), limit);
         let total: Vec<u8> = (0..5)
-            .flat_map(|i| format!("100644 blob {oid} {}\tf{i}.bin\0", MAX_BLOB).into_bytes())
+            .flat_map(|i| format!("100644 blob {oid} {MAX_BLOB}\tf{i}.bin\0").into_bytes())
             .collect();
         assert_eq!(
             validate_tree(&total, folder).unwrap_err().to_string(),
