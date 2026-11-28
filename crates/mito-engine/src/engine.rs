@@ -126,6 +126,11 @@ impl Engine {
         Ok(MutationLock::mutation(&self.layout, self.lock_wait)?)
     }
 
+    /// Adquiere el lock con nombre `core/state/<name>` esperando `lock_wait`.
+    pub(crate) fn lock(&self, name: &str) -> Result<MutationLock> {
+        Ok(MutationLock::acquire(&self.layout, name, self.lock_wait)?)
+    }
+
     /// Punto de fallo de pruebas (ver [`crate::FaultHook`]).
     pub(crate) fn fault(&self, point: &str, subject: &str) -> Result<()> {
         self.extensions.fault(point, subject)

@@ -28,6 +28,7 @@ pub mod inventory;
 pub mod isolation;
 pub mod launch;
 pub mod network;
+pub mod pocketools;
 pub mod profiles;
 mod publish;
 pub mod record;
@@ -51,6 +52,7 @@ pub use network::{
     ConfigNetwork, Connectivity, Credentials, Diagnosis, DiagnosisKind, NetworkConfig, apply,
     diagnose, intercept, poll_interval, proxy_environment,
 };
+pub use pocketools::ConfigPocketools;
 pub use profiles::Profile;
 pub use record::{Record, Records};
 pub use resources::prepare_resources;
