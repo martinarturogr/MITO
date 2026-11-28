@@ -252,18 +252,6 @@ fn los_comandos_de_otras_fases_se_analizan_pero_no_estan_disponibles() {
         (vec!["migrate-storage"], "migrate-storage"),
         (vec!["release", "--local", "--output", "out"], "release"),
         (
-            vec![
-                "pocketool-run",
-                "--profile",
-                "p",
-                "--package",
-                "x",
-                "--entry",
-                "y",
-            ],
-            "pocketool-run",
-        ),
-        (
             vec!["profile", "export", "one", "out.zip"],
             "profile export",
         ),
@@ -1178,4 +1166,133 @@ fn start_y_bootstrap_se_bloquean_con_una_raiz_demasiado_larga() {
             ));
     }
     assert!(!instance.root().join("core").exists());
+}
+
+/// Instancia con el profile `one` y el paquete `tools` con `hello.cmd`, que escribe sus
+/// dos primeros argumentos (separados por `;`) en `out.txt` y termina con `exit`.
+fn pocketool_instance(exit: i32) -> (Instance, TempDir, PathBuf) {
+    let instance = Instance::new();
+    instance.ok(&["profile", "create", "one"]);
+    let source = tempfile::tempdir().unwrap();
+    let engine = mito_engine::Engine::new(instance.root());
+    engine.initialize().unwrap();
+    mito_engine::pocketools::authoring::register(
+        &engine,
+        "tools",
+        &dunce::canonicalize(source.path()).unwrap().join("tools"),
+        "Tools",
+        mito_engine::pocketools::authoring::Mode::New,
+        "",
+        None,
+    )
+    .unwrap();
+    let out = instance.root().join("out.txt");
+    let script = format!(
+        "@echo off\n>\"{}\" echo %~1;%~2\nexit /b {exit}\n",
+        out.display()
+    );
+    mito_engine::pocketools::authoring::save_script(
+        &engine,
+        "tools",
+        "hello",
+        mito_engine::pocketools::authoring::Kind::Cmd,
+        &script,
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    (instance, source, out)
+}
+
+fn pocketool_run(instance: &Instance, entry: &str) -> Command {
+    let mut command = instance.mito();
+    command.args([
+        "pocketool-run",
+        "--profile",
+        "one",
+        "--package",
+        "tools",
+        "--entry",
+        entry,
+    ]);
+    command
+}
+
+#[test]
+fn pocketool_run_owned_ejecuta_el_cmd_con_argumentos_en_base64() {
+    let (instance, _source, out) = pocketool_instance(0);
+    let encoded = mito_engine::pocketools::execution::encoded_arguments(&[
+        "a;b".to_owned(),
+        "two words".to_owned(),
+    ])
+    .unwrap();
+    pocketool_run(&instance, "hello.cmd")
+        .args(["--owned", "--arguments64", &encoded])
+        .write_stdin("\n")
+        .assert()
+        .success()
+        .stdout(contains(
+            "La aplicación terminó con el código 0.\nPulsa Intro para cerrar esta pestaña.",
+        ));
+    assert_eq!(fs::read_to_string(out).unwrap().trim(), "a;b;two words");
+}
+
+#[test]
+fn pocketool_run_acepta_argumentos_tras_el_separador_y_arguments64_vacio() {
+    let (instance, _source, out) = pocketool_instance(5);
+    pocketool_run(&instance, "hello.cmd")
+        .args(["--owned", "--arguments64", "", "--", "x", "y z"])
+        .write_stdin("\n")
+        .assert()
+        .code(5)
+        .stdout(contains("La aplicación terminó con el código 5."));
+    assert_eq!(fs::read_to_string(&out).unwrap().trim(), "x;y z");
+    // `--arguments64` tiene prioridad sobre lo que siga.
+    let encoded = mito_engine::pocketools::execution::encoded_arguments(&["p".to_owned()]).unwrap();
+    pocketool_run(&instance, "hello.cmd")
+        .args(["--owned", "--arguments64", &encoded, "--", "x"])
+        .write_stdin("\n")
+        .assert()
+        .code(5);
+    assert_eq!(fs::read_to_string(&out).unwrap().trim(), "p;");
+}
+
+#[test]
+fn pocketool_run_informa_de_paquetes_entradas_y_argumentos_no_validos() {
+    let (instance, _source, out) = pocketool_instance(0);
+    // Con `--owned` el error también pausa la pestaña.
+    pocketool_run(&instance, "nada.cmd")
+        .arg("--owned")
+        .write_stdin("\n")
+        .assert()
+        .code(1)
+        .stderr(contains("MITO: No existe nada.cmd"))
+        .stdout(contains("Pulsa Intro para cerrar esta pestaña."));
+    instance
+        .mito()
+        .args(["pocketool-run", "--profile", "one", "--package", "otra"])
+        .args(["--entry", "hello.cmd", "--owned"])
+        .write_stdin("\n")
+        .assert()
+        .code(1)
+        .stderr(contains("MITO: Pocketool no configurada: otra"));
+    pocketool_run(&instance, "hello.cmd")
+        .args(["--owned", "--arguments64", "!!!"])
+        .write_stdin("\n")
+        .assert()
+        .code(1)
+        .stderr(contains("MITO: Argumentos no válidos."));
+    // Sin `--owned` se valida antes de buscar la terminal y no se abre nada.
+    pocketool_run(&instance, "nada.cmd")
+        .assert()
+        .code(1)
+        .stderr(contains("MITO: No existe nada.cmd"));
+    pocketool_run(&instance, "hello.cmd")
+        .assert()
+        .code(1)
+        .stderr(contains(
+            "MITO: Falta Windows Terminal portable. Ejecuta mito.cmd bootstrap.",
+        ));
+    assert!(!out.exists(), "ninguna ejecución llegó a lanzar el script");
 }

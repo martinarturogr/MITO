@@ -191,6 +191,10 @@ fn migrate_one(engine: &Engine, data: &Value) -> Result<bool> {
 /// instalación Python previa, tarea de F11), y un `.lnk` que ya no coincide con el
 /// creado por MITO se deja intacto.
 pub fn migrate_pocketool_links(engine: &Engine) -> usize {
+    // Sin Windows Terminal portable no hay terminal que reapuntar (igual que `prepare`).
+    if !engine.layout().windows_terminal_exe().is_file() {
+        return 0;
+    }
     let folder = engine.layout().state().join("pocketool-shortcuts");
     let Ok(entries) = std::fs::read_dir(&folder) else {
         return 0;
