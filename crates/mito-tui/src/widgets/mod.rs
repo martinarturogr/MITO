@@ -17,6 +17,7 @@ pub mod select;
 pub mod stack;
 pub mod table;
 pub mod text;
+pub mod text_area;
 pub mod text_input;
 pub mod text_view;
 
@@ -31,6 +32,7 @@ pub use notice::{Notice, Severity};
 pub use select::Select;
 pub use stack::Stack;
 pub use table::{Column, Table, TableRow};
+pub use text_area::TextArea;
 pub use text_input::TextInput;
 pub use text_view::TextView;
 

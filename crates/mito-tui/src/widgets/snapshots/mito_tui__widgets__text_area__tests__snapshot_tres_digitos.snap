@@ -1,0 +1,9 @@
+---
+source: crates/mito-tui/src/widgets/text_area.rs
+expression: "draw(&area, 20, 4, true)"
+---
+  1 l1
+  2 l2
+  3 l3
+  4 l4
+[cursor 4,0]

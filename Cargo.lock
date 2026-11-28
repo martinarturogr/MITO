@@ -1812,6 +1812,7 @@ dependencies = [
  "mito-terminal",
  "mito-transfer",
  "mito-win",
+ "proptest",
  "ratatui",
  "serde_json",
  "tempfile",
