@@ -10,7 +10,7 @@
 //! | [`Hooks`] (`pre_install`, `installer`) | F7 | «Pasos no soportados: &lt;campo&gt;» antes de descargar ([`crate::PowerShellHooks`] en el binario) |
 //! | [`Terminal::prepare`] | F5 | no-op |
 //! | [`Host::migrate_application_links`] | F8 | no-op |
-//! | [`Pocketools`] | F10 | lista vacía |
+//! | [`Pocketools`] | F10 | [`crate::pocketools::ConfigPocketools`]: `config.properties` en cada llamada |
 //! | [`Jobs`] (`--coupled`, `--owned`) | F8 | «no soportado todavía» |
 //! | [`Extensions::sevenzip`] | F5 | `core/tools/7zip/7z.exe` si existe |
 //! | [`Network`] (proxy) | F9 | [`crate::network::ConfigNetwork`]: `config.properties` en cada llamada |
@@ -300,7 +300,7 @@ impl Default for Extensions {
             hooks: Box::new(NoHooks),
             terminal: Box::new(NoTerminal),
             host: Box::new(NoHost),
-            pocketools: Box::new(NoPocketools),
+            pocketools: Box::new(crate::pocketools::ConfigPocketools),
             network: Box::new(crate::network::ConfigNetwork),
             jobs: Box::new(NoJobs),
             sevenzip: None,

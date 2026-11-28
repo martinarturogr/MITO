@@ -85,6 +85,24 @@ pub(crate) fn rename(from: &Path, to: &Path) -> Result<()> {
     fs::rename(from, to).map_err(io_error(to))
 }
 
+/// Renombra reintentando durante `limit` si el sistema deniega el acceso (un antivirus
+/// o un EDR retiene los archivos recién escritos un instante).
+pub(crate) fn rename_retry(from: &Path, to: &Path, limit: std::time::Duration) -> Result<()> {
+    let deadline = std::time::Instant::now() + limit;
+    loop {
+        match fs::rename(from, to) {
+            Ok(()) => return Ok(()),
+            Err(error)
+                if error.kind() == io::ErrorKind::PermissionDenied
+                    && std::time::Instant::now() < deadline =>
+            {
+                std::thread::sleep(std::time::Duration::from_millis(250));
+            }
+            Err(error) => return Err(crate::error::Error::io(to, error)),
+        }
+    }
+}
+
 /// Crea `path` y sus padres.
 pub(crate) fn create_dir_all(path: &Path) -> Result<()> {
     fs::create_dir_all(path).map_err(io_error(path))
