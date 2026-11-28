@@ -321,3 +321,20 @@ configuración»).
   como resume `ui.md`; el diálogo de descubrimiento mueve la lista con ↑↓ aunque el foco
   esté en el filtro; la lista de «Abrir con» y la de descubrimiento son una `Table` sin
   cabecera.
+
+## Alcance de F9 y F10 (red y Pocketools)
+
+- **F9** muestra el botón INTERNET (`app::network`: comprobación al arrancar, sondeo
+  silencioso y diagnóstico) y los diálogos `dialogs::network_setup` y `dialogs::proxy`.
+  Las operaciones de red se inyectan en `Integration::network` (`NetworkPort`).
+- **F10** muestra el botón «Pocketools». `dialogs::pocketools::PocketoolsFlow` es un único
+  `Dialog` que apila las pantallas del original (`PocketoolsDialog`, `PackageDialog`,
+  `DiscardDialog`, `CommandEditor`, `GitDialog`, `PackageCommandsDialog` y el
+  `ShortcutDialog` en modo Pocketools): cada pantalla devuelve `Flow` (seguir, abrir otra
+  encima o cerrar con un `Back`, que hace de callback de `push_screen`). El trabajo de
+  motor, Git y disco va en hilos (`Job<T>`); mientras corre, la pantalla se dibuja
+  deshabilitada y Esc no cierra. El editor usa `widgets::text_area::TextArea`. El acceso
+  directo y la apertura de la carpeta se inyectan en `Integration` (`link_pocketool`,
+  `open_folder`).
+- Sigue oculto lo de F11-F12 (MCP, «Actualizar MITO», «Exportar», «Importar» y
+  «Archivos de configuración»).

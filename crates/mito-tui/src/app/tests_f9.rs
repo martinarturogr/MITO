@@ -97,7 +97,9 @@ fn el_boton_aparece_tras_configuracion_y_el_foco_lo_incluye() {
     assert!(at("Configuración") < at("Internet accesible"));
     let order = rig.app.focus.order();
     let position = |id: &str| order.iter().position(|known| known == id).unwrap();
-    assert_eq!(position("network-status"), position("configuration") + 1);
+    // Pocketools (F10) va entre Configuración e Internet, como en el original.
+    assert_eq!(position("pocketools"), position("configuration") + 1);
+    assert_eq!(position("network-status"), position("pocketools") + 1);
 }
 
 #[test]

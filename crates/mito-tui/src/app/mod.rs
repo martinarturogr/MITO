@@ -32,6 +32,8 @@ mod testing;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_f10;
+#[cfg(test)]
 mod tests_f8;
 #[cfg(test)]
 mod tests_f9;

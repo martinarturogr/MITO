@@ -1,0 +1,7 @@
+---
+source: crates/mito-tui/src/widgets/text_area.rs
+expression: "draw(&area, 20, 4, false)"
+---
+1 echo hola
+2 exit 0
+[sin foco]

@@ -60,6 +60,7 @@ impl App {
             ),
             ("open-home", "Abrir Home", Variant::Default, false),
             ("configuration", "Configuración", Variant::Default, true),
+            ("pocketools", "Pocketools", Variant::Default, false),
         ];
         let (network_label, network_variant) = self.network_button();
         for (id, label, variant, disables) in buttons {
@@ -94,6 +95,7 @@ impl App {
             "check-updates" => self.request(Action::CheckUpdates),
             "open-home" => self.open_home_folder(),
             "configuration" => self.open_configuration(None),
+            "pocketools" => self.open_pocketools(),
             "network-status" => self.press_network(),
             _ => return false,
         }

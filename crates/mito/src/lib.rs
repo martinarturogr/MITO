@@ -14,6 +14,7 @@ mod doctor;
 mod host_run;
 mod jobs;
 mod network;
+mod pocketool;
 mod shortcuts;
 mod windowed;
 

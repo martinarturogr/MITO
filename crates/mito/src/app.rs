@@ -16,11 +16,12 @@ use mito_core::diagnostics::{self, LogLevel};
 use mito_core::error_tracking::{self, Options};
 use mito_core::{Layout, MutationLock, Operation};
 use mito_desktop::host::DesktopHost;
+use mito_desktop::shortcuts::migrate_pocketool_links;
 use mito_engine::{
     DownloaderFetcher, Engine, ExpandKind, Extensions, InstallOptions, LaunchOptions,
     PowerShellHooks, ShellKind,
 };
-use mito_terminal::{PrivateTerminal, Shell};
+use mito_terminal::Shell;
 
 use crate::bootstrap;
 use crate::cli::{BucketCommand, Cli, Command, HookExpand, ProfileCommand, ShellType};
@@ -28,6 +29,7 @@ use crate::console::Console;
 use crate::doctor;
 use crate::host_run;
 use crate::jobs::ProcessJobs;
+use crate::pocketool::{self, DesktopTerminal};
 use crate::shortcuts;
 
 /// Dependencias externas del despachador que las pruebas sustituyen.
@@ -79,7 +81,7 @@ pub fn run(cli: Cli, console: &Console, operation: &Operation, interrupted: &Ato
 fn extensions(root: &std::path::Path) -> Extensions {
     Extensions {
         hooks: Box::new(PowerShellHooks::new(Layout::new(root).mito_exe())),
-        terminal: Box::new(PrivateTerminal),
+        terminal: Box::new(DesktopTerminal),
         host: Box::new(DesktopHost::default()),
         jobs: Box::new(ProcessJobs),
         ..Extensions::default()
@@ -107,10 +109,7 @@ fn unavailable(command: &Command) -> Option<String> {
     let name = match command {
         Command::Profile(ProfileCommand::Export { .. }) => "profile export",
         Command::Profile(ProfileCommand::Import { .. }) => "profile import",
-        Command::PocketoolRun(_)
-        | Command::McpServer(_)
-        | Command::MigrateStorage
-        | Command::Release(_) => command.name(),
+        Command::McpServer(_) | Command::MigrateStorage | Command::Release(_) => command.name(),
         _ => return None,
     };
     Some(format!("Comando no disponible todavía: {name}"))
@@ -332,7 +331,7 @@ fn capture(layout: &Layout, error: &anyhow::Error, operation: &str) {
 }
 
 /// Quita el `--` inicial de un `REMAINDER` de `argparse`.
-fn without_separator(arguments: &[String]) -> Vec<String> {
+pub(crate) fn without_separator(arguments: &[String]) -> Vec<String> {
     match arguments.split_first() {
         Some((first, rest)) if first == "--" => rest.to_vec(),
         _ => arguments.to_vec(),
@@ -410,6 +409,7 @@ fn execute(
                 ShellType::Cmd => Shell::Cmd,
                 ShellType::Powershell => Shell::PowerShell,
             };
+            migrate_pocketool_links(engine);
             mito_terminal::launch(engine, Some(profile), shell, None)?;
         }
         Command::Ui { profile } => return ui(engine, profile.as_deref()),
@@ -425,8 +425,8 @@ fn execute(
         } => {
             shortcuts::mito_shortcut(engine, profile, badge.as_deref(), color.as_deref(), console)?;
         }
+        Command::PocketoolRun(args) => return pocketool::run(engine, args),
         Command::Logs
-        | Command::PocketoolRun(_)
         | Command::HookExpand(_)
         | Command::McpServer(_)
         | Command::MigrateStorage
@@ -469,6 +469,7 @@ fn start(
             return Ok(code);
         }
     }
+    migrate_pocketool_links(engine);
     mito_terminal::launch(engine, None, Shell::Cmd, profile)?;
     Ok(0)
 }

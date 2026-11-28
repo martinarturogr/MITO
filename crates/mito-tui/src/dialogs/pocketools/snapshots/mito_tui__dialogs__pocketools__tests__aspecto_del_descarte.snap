@@ -1,0 +1,12 @@
+---
+source: crates/mito-tui/src/dialogs/pocketools/tests.rs
+expression: "rig.stable(80, 12)"
+---
+
+
+
+         ╭────────────────────────────────────────────────────────────╮
+         │ Hay cambios sin guardar. ¿Descartarlos?                    │
+         │                                                            │
+         │         [ Cancelar ]                  [ Descartar ]        │
+         ╰────────────────────────────────────────────────────────────╯

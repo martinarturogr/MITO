@@ -1,0 +1,8 @@
+---
+source: crates/mito-tui/src/widgets/text_area.rs
+expression: "draw(&area, 16, 4, true)"
+---
+1
+2 hijklmnopqrstu
+3
+[cursor 15,1]

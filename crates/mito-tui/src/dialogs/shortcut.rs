@@ -55,6 +55,8 @@ pub struct ShortcutChoice {
 pub struct ShortcutDialog {
     prompt: Prompt,
     application: bool,
+    /// Acceso de Pocketools (`pocketool=True` del original): sin el selector «Proceso».
+    pocketool: bool,
     entry: Option<Select<String>>,
     arguments: TextInput,
     process: Select<String>,
@@ -84,6 +86,23 @@ impl ShortcutDialog {
         let badge = shortcuts::badge_text(engine, None)?;
         let color = shortcuts::badge_color(engine, None)?;
         Ok(Self::with_defaults(application, entries, &badge, &color))
+    }
+
+    /// Diálogo de un comando de Pocketools (`pocketool=True`): argumentos, letras y color,
+    /// sin entrada ni selector «Proceso»; el resultado nunca va acoplado.
+    ///
+    /// # Errors
+    ///
+    /// Los de [`new`](Self::new).
+    pub fn for_pocketool(engine: &Engine) -> Result<Self> {
+        let mut dialog = Self::new(engine, true, Vec::new())?;
+        dialog.pocketool = true;
+        Ok(dialog)
+    }
+
+    /// ¿Se muestra el selector «Proceso»?
+    fn shows_process(&self) -> bool {
+        self.application && !self.pocketool
     }
 
     /// Diálogo con la etiqueta y el color por defecto dados.
@@ -119,6 +138,7 @@ impl ShortcutDialog {
         Self {
             prompt: Prompt::new(buttons, initial, Size::Cells(54), theme::BORDER),
             application,
+            pocketool: false,
             entry,
             arguments: TextInput::new(ARGUMENTS),
             process: process_select(PROCESS),
@@ -145,7 +165,10 @@ impl ShortcutDialog {
             return Step::Stay;
         }
         let (coupled, arguments) = if self.application {
-            (is_attached(&self.process), split(&self.arguments.value))
+            (
+                self.shows_process() && is_attached(&self.process),
+                split(&self.arguments.value),
+            )
         } else {
             (false, Vec::new())
         };
@@ -176,8 +199,9 @@ impl ShortcutDialog {
     }
 
     fn selects(&mut self) -> Vec<&mut Select<String>> {
+        let process = self.shows_process();
         let mut selects: Vec<&mut Select<String>> = self.entry.iter_mut().collect();
-        if self.application {
+        if process {
             selects.push(&mut self.process);
         }
         selects
@@ -227,7 +251,10 @@ impl Dialog for ShortcutDialog {
             content
                 .text(ui.tr.text("Argumentos"), theme::panel())
                 .slot("arguments", 1)
-                .gap(1)
+                .gap(1);
+        }
+        if self.shows_process() {
+            content
                 .text("Proceso", theme::panel())
                 .slot("process", 1)
                 .gap(1);
@@ -247,6 +274,7 @@ impl Dialog for ShortcutDialog {
         let (entry, arguments, process, badge) =
             (&self.entry, &self.arguments, &self.process, &self.badge);
         let (application, chosen) = (self.application, self.color.clone());
+        let show_process = self.shows_process();
         self.prompt
             .render(frame, screen, ui, &mut content, |frame, slots, ui| {
                 if let Some(select) = entry {
@@ -254,6 +282,8 @@ impl Dialog for ShortcutDialog {
                 }
                 if application {
                     arguments.render(frame, slots.get("arguments"), ui);
+                }
+                if show_process {
                     process.render(frame, slots.get("process"), ui);
                 }
                 badge.render(frame, slots.get("badge"), ui);
@@ -273,14 +303,15 @@ impl Dialog for ShortcutDialog {
         if let Some(select) = &self.entry {
             select.render_overlay(frame, ui);
         }
-        if self.application {
+        if self.shows_process() {
             self.process.render_overlay(frame, ui);
         }
     }
 
     fn handle(&mut self, input: &Input, context: &mut Context) -> Step {
+        let process = self.shows_process();
         let mut selects: Vec<&mut Select<String>> = self.entry.iter_mut().collect();
-        if self.application {
+        if process {
             selects.push(&mut self.process);
         }
         if open_select(&mut selects, &self.prompt.focus, input).is_some() {
@@ -559,5 +590,28 @@ mod tests {
         )
         .unwrap();
         assert!(ShortcutDialog::new(&harness.engine, false, vec![]).is_err());
+    }
+
+    #[test]
+    fn el_modo_pocketools_tiene_argumentos_pero_ni_entrada_ni_proceso() {
+        let mut harness = Harness::spanish();
+        let mut dialog = ShortcutDialog::with_defaults(true, vec![], "MITO", "azul");
+        dialog.pocketool = true;
+        let text = harness.draw(&mut dialog, 80, 34);
+        assert!(
+            text.contains("Argumentos") && !text.contains("Proceso"),
+            "{text}"
+        );
+        assert!(!dialog.focus().is_registered(PROCESS));
+        insta::assert_snapshot!(text);
+        harness.draw(&mut dialog, 80, 34);
+        harness.focus_on(&mut dialog, ARGUMENTS);
+        harness.type_text(&mut dialog, "-v");
+        let Step::Close(Outcome::Shortcut(choice)) = harness.click(&mut dialog, CONFIRM) else {
+            panic!("debía cerrarse con el acceso");
+        };
+        assert!(!choice.coupled);
+        assert_eq!(choice.arguments, ["-v"]);
+        assert_eq!(choice.entry, None);
     }
 }

@@ -26,6 +26,7 @@ mito-mcp = { path = "crates/mito-mcp" }
 
 # Externos
 ab_glyph = "0.2.32"
+base64 = "0.22.1"
 anyhow = "1.0.105"
 caseless = "0.2.2"
 jiff = "1.0.3"

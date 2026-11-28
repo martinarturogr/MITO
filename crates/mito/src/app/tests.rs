@@ -305,18 +305,6 @@ fn los_comandos_de_otras_fases_no_estan_disponibles() {
         (vec!["migrate-storage"], "migrate-storage"),
         (vec!["release", "--local"], "release"),
         (
-            vec![
-                "pocketool-run",
-                "--profile",
-                "one",
-                "--package",
-                "p",
-                "--entry",
-                "e",
-            ],
-            "pocketool-run",
-        ),
-        (
             vec!["profile", "export", "one", "out.zip"],
             "profile export",
         ),

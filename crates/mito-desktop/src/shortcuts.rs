@@ -184,11 +184,16 @@ fn write_desktop_link(path: &Path, link: &Link) -> Result<()> {
 }
 
 /// Nombre libre del escritorio: `<stem>.lnk` o `<stem> (2).lnk`, … si existe y no es el
-/// que ya estaba registrado. Un `.lnk` ajeno nunca se sobrescribe.
+/// que ya estaba registrado (la comparación no distingue mayúsculas, como Windows). Un
+/// `.lnk` ajeno nunca se sobrescribe.
 fn free_path(folder: &Path, stem: &str, registered: Option<&str>) -> PathBuf {
     let mut path = folder.join(format!("{stem}.lnk"));
     let mut index = 2;
-    while path.exists() && Some(path.display().to_string().as_str()) != registered {
+    let own = |path: &Path| {
+        registered
+            .is_some_and(|old| old.to_lowercase() == path.display().to_string().to_lowercase())
+    };
+    while path.exists() && !own(&path) {
         path = folder.join(format!("{stem} ({index}).lnk"));
         index += 1;
     }
@@ -642,6 +647,9 @@ impl Host for ShortcutHost {
         migrate_application_links(engine, key, record, links, log)
     }
 }
+
+mod pocketools;
+pub use pocketools::{migrate_pocketool_links, pocketool_link};
 
 #[cfg(test)]
 mod tests;

@@ -20,9 +20,9 @@ expression: rig.draw()
                           │                                                                  │
          [ Configuración ]│ main/tool · 1.0                                                  │
                           │                                                                  │
-      [ Internet accesible│ Se retirará de estos profiles: work                              │
+          [ Pocketools ]  │ Se retirará de estos profiles: work                              │
                           │                                                                  │
-                          │ Se eliminarán los archivos de este componente. Se conservan el   │
+      [ Internet accesible│ Se eliminarán los archivos de este componente. Se conservan el   │
                           │ home, los datos persistentes y los workspaces. Las aplicaciones  │
                           │ dependientes y sus accesos pueden dejar de funcionar. Cierra el  │
                           │ componente antes de eliminarlo.                                  │

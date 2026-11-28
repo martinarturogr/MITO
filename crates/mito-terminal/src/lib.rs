@@ -18,6 +18,7 @@ mod digest;
 pub mod error;
 pub mod identity;
 mod integration;
+pub mod pocketool;
 pub mod settings;
 
 pub use branding::{brand_window_icons, ensure_branded_executable};
