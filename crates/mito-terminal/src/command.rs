@@ -132,7 +132,7 @@ pub fn command(
     Ok(argv)
 }
 
-fn spawn(root: &Path, argv: &[String]) -> Result<()> {
+pub(crate) fn spawn(root: &Path, argv: &[String]) -> Result<()> {
     let (program, arguments) = argv.split_first().ok_or_else(missing_terminal)?;
     Command::new(program)
         .args(arguments)
