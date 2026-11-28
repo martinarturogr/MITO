@@ -1390,16 +1390,6 @@ fn aspecto_del_centro_de_un_paquete_por_url() {
 }
 
 #[test]
-fn lo_que_no_esta_enchufado_devuelve_un_error_claro() {
-    let integration = crate::integration::Integration::system();
-    let f = fx();
-    let error =
-        (integration.link_pocketool)(&f.engine, "one", "tools", "hello.cmd", "AB", "azul", &[])
-            .unwrap_err();
-    assert!(error.to_string().contains("No disponible"), "{error}");
-}
-
-#[test]
 fn el_profile_de_referencia_se_ignora_si_no_existe() {
     let mut rig = Rig::root(
         |engine| {

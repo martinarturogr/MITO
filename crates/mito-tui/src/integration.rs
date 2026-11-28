@@ -137,10 +137,20 @@ impl Integration {
                 host_apps::launch(engine, profile, identity, arguments, coupled, false)
             }),
             network: NetworkPort::system(),
-            // TODO(F10): enchufar `mito_desktop::shortcuts::pocketool_link`.
-            link_pocketool: Box::new(|_, _, _, _, _, _, _| {
-                Err(unavailable("acceso directo de Pocketools"))
-            }),
+            link_pocketool: Box::new(
+                |engine, profile, package, filename, badge, color, arguments| {
+                    mito_desktop::shortcuts::pocketool_link(
+                        engine,
+                        &desktop_path,
+                        profile,
+                        package,
+                        filename,
+                        Some(badge),
+                        Some(color),
+                        arguments,
+                    )
+                },
+            ),
             open_folder: Box::new(|folder| {
                 std::process::Command::new("explorer.exe")
                     .arg(folder)
@@ -149,11 +159,6 @@ impl Integration {
             }),
         }
     }
-}
-
-/// Error de una función de Pocketools que aún no está enchufada.
-fn unavailable(what: &str) -> Error {
-    Error::untranslated(format!("No disponible: {what}"))
 }
 
 impl Default for Integration {
