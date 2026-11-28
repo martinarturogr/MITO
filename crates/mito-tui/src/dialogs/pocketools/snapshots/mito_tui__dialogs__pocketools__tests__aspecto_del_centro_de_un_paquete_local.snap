@@ -1,0 +1,28 @@
+---
+source: crates/mito-tui/src/dialogs/pocketools/tests.rs
+expression: "rig.stable(110, 30)"
+---
+
+
+
+
+
+
+     ╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
+     │                                              tools                                           ×  │
+     │                                                                                                 │
+     │ <root>\pocketools\tools                 [ Abrir carpeta ]                                       │
+     │                                                                                                 │
+     │ hello.cmd                                                                                     ▼ │
+     │                                                                                                 │
+     │ Profile de referencia y acceso directo                                                          │
+     │                                                                                                 │
+     │ one                                                                                           ▼ │
+     │                                                                                                 │
+     │    [ Nuevo comando ]          [ Editar ]          [ Acceso directo ]         [ Ejecutar ]       │
+     │                                                                                                 │
+     │     [ Revisar Git ]                                                                             │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯

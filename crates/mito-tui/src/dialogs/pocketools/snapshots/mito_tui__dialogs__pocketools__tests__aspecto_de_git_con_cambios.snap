@@ -1,0 +1,32 @@
+---
+source: crates/mito-tui/src/dialogs/pocketools/tests.rs
+expression: text
+---
+
+     ╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
+     │                                           Revisar Git                                        ×  │
+     │                                                                                                 │
+     │ <root>\pocketools\tools                                                                         │
+     │ Rama: <rama>                                                                                    │
+     │ Selecciona los archivos del commit. Los demás cambios se conservan.                             │
+     │ [X] ??  hello.cmd                                                                               │
+     │ [ ] ??  pocketool.json                                                                          │
+     │ [ ] ??  unrelated.txt                                                                           │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │                                                                                                 │
+     │ Pocketools: tools                                                                               │
+     │                                                                                                 │
+     │ URL Git HTTP/HTTPS                                                                              │
+     │                                                                                                 │
+     │ La subida incluye todos los commits pendientes de esta rama.                                    │
+     │   [ Revisar cambios ]      [ Crear commit ]       [ Commit y subir ]       [ Subir commits ]    │
+     ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
