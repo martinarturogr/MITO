@@ -31,9 +31,6 @@ type ChooseFolder = Box<dyn Fn(&Path, Translate<'_>) -> Result<Option<PathBuf>> 
 /// Lanza una aplicación del host: motor, profile, identidad, argumentos y si va acoplada.
 type LaunchHost = Box<dyn Fn(&Engine, &str, &str, &[String], bool) -> Result<i32> + Send + Sync>;
 
-/// Lanza un comando de Pocketools en una pestaña de MITO: motor, profile, paquete y
-/// archivo del comando.
-type RunPocketool = Box<dyn Fn(&Engine, &str, &str, &str) -> Result<()> + Send + Sync>;
 /// Crea el acceso directo de un comando de Pocketools y devuelve su ruta: motor, profile,
 /// paquete, archivo, letras del icono, color y argumentos.
 type LinkPocketool =
@@ -105,8 +102,6 @@ pub struct Integration {
     pub launch_host: LaunchHost,
     /// Comprobación, diagnóstico y autenticación de red (botón INTERNET).
     pub network: NetworkPort,
-    /// Lanzamiento de un comando de Pocketools en una pestaña de MITO (F10).
-    pub run_pocketool: RunPocketool,
     /// Acceso directo de un comando de Pocketools (F10).
     pub link_pocketool: LinkPocketool,
     /// Abre una carpeta en el Explorador (F10).
@@ -142,9 +137,6 @@ impl Integration {
                 host_apps::launch(engine, profile, identity, arguments, coupled, false)
             }),
             network: NetworkPort::system(),
-            // TODO(F10): enchufar la función real que lanza el comando de Pocketools en
-            // una pestaña (el `launch` de pocketool de `mito_terminal`).
-            run_pocketool: Box::new(|_, _, _, _| Err(unavailable("lanzar en una pestaña"))),
             // TODO(F10): enchufar `mito_desktop::shortcuts::pocketool_link`.
             link_pocketool: Box::new(|_, _, _, _, _, _, _| {
                 Err(unavailable("acceso directo de Pocketools"))
@@ -337,8 +329,6 @@ pub(crate) mod testing {
         pub folders: Arc<Mutex<VecDeque<Option<PathBuf>>>>,
         /// Lanzamientos del host: `(profile, identidad, argumentos, acoplado)`.
         pub launched: Launches,
-        /// Comandos de Pocketools lanzados en una pestaña: `(profile, paquete, archivo)`.
-        pub runs: Arc<Mutex<Vec<(String, String, String)>>>,
         /// Accesos de Pocketools pedidos: `(profile, paquete, archivo, letras, color,
         /// argumentos)`.
         pub links: Arc<Mutex<Vec<PocketoolLink>>>,
@@ -365,7 +355,6 @@ pub(crate) mod testing {
         let files = Arc::clone(&fakes.files);
         let folders = Arc::clone(&fakes.folders);
         let launched = Arc::clone(&fakes.launched);
-        let runs = Arc::clone(&fakes.runs);
         let links = Arc::clone(&fakes.links);
         let opened = Arc::clone(&fakes.opened);
         let hold_folder = Arc::clone(&fakes.hold_folder);
@@ -387,14 +376,6 @@ pub(crate) mod testing {
                 Ok(0)
             }),
             network: fakes.network.port(),
-            run_pocketool: Box::new(move |_, profile, package, filename| {
-                runs.lock().unwrap().push((
-                    profile.to_owned(),
-                    package.to_owned(),
-                    filename.to_owned(),
-                ));
-                Ok(())
-            }),
             link_pocketool: Box::new(
                 move |_, profile, package, filename, badge, color, arguments| {
                     links.lock().unwrap().push((

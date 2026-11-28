@@ -36,7 +36,6 @@ const PROFILE: &str = "commands-profile";
 const NEW: &str = "commands-new";
 const EDIT: &str = "commands-edit";
 const SHORTCUT: &str = "commands-shortcut";
-const RUN: &str = "commands-run";
 const GIT: &str = "commands-git";
 const SOURCE: &str = "commands-source";
 
@@ -59,8 +58,6 @@ enum Output {
     Folder,
     /// Ruta del acceso directo creado.
     Link(String),
-    /// Se lanzó el comando en una pestaña.
-    Run,
 }
 
 /// `PackageCommandsDialog(engine, package, profile)`.
@@ -231,7 +228,7 @@ impl PackageCommandsDialog {
                 self.message.status(tr.tr(&message));
                 None
             }
-            Output::Folder | Output::Run => None,
+            Output::Folder => None,
         }
     }
 
@@ -296,20 +293,6 @@ impl PackageCommandsDialog {
                     target(engine, &package, Some(&filename))?;
                     Ok(Output::Target(filename))
                 }),
-                Err(text) => self.message.error(text),
-            },
-            RUN => match self.require_entry(tr).and_then(|filename| {
-                let profile = self.require_profile(tr)?;
-                Ok((filename, profile))
-            }) {
-                Ok((filename, profile)) => {
-                    let integration = Arc::clone(&env.integration);
-                    self.start(env, tr, move |engine| {
-                        target(engine, &package, Some(&filename))?;
-                        (integration.run_pocketool)(engine, &profile, &package, &filename)?;
-                        Ok(Output::Run)
-                    });
-                }
                 Err(text) => self.message.error(text),
             },
             _ => {}
@@ -387,7 +370,7 @@ impl Screen for PackageCommandsDialog {
         stack.gap(1);
         let selected = self.entry_value().is_some();
         let has_profile = self.profile_value().is_some();
-        let cells = Layout::horizontal([Constraint::Fill(1); 4])
+        let cells = Layout::horizontal([Constraint::Fill(1); 3])
             .spacing(1)
             .split(stack.take(1));
         Button::new(NEW, tr.text("Nuevo comando"))
@@ -400,9 +383,6 @@ impl Screen for PackageCommandsDialog {
         Button::new(SHORTCUT, tr.text("Acceso directo"))
             .disabled(busy || !selected || !has_profile)
             .render(frame, cells[2], ui);
-        Button::new(RUN, tr.text("Ejecutar"))
-            .disabled(busy || !selected || !has_profile)
-            .render(frame, cells[3], ui);
         stack.gap(1);
         let git = stack.take(1);
         Button::new(GIT, tr.text("Revisar Git"))

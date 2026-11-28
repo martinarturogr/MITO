@@ -19,7 +19,7 @@ expression: "rig.stable(110, 30)"
      │                                                                                                 │
      │ one                                                                                           ▼ │
      │                                                                                                 │
-     │    [ Nuevo comando ]          [ Editar ]          [ Acceso directo ]         [ Ejecutar ]       │
+     │        [ Nuevo comando ]                  [ Editar ]                  [ Acceso directo ]        │
      │                                                                                                 │
      │     [ Revisar Git ]                                                                             │
      │                                                                                                 │

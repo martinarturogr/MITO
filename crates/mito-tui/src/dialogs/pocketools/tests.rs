@@ -1245,28 +1245,6 @@ fn editar_abre_el_editor_con_el_contenido_del_comando() {
 }
 
 #[test]
-fn ejecutar_lanza_el_comando_en_una_pestana_por_la_integracion() {
-    let mut rig = Rig::root(
-        |engine| {
-            package(engine, "tools");
-            script(engine, "tools", "hello", "echo hi");
-        },
-        commands_root(),
-    );
-    assert!(!rig.has("commands-run"));
-    rig.flow
-        .top::<PackageCommandsDialog>()
-        .entry_mut()
-        .select(0);
-    rig.click("commands-run");
-    rig.wait();
-    assert_eq!(
-        rig.fakes.runs.lock().unwrap().clone(),
-        vec![("one".to_owned(), "tools".to_owned(), "hello.cmd".to_owned())]
-    );
-}
-
-#[test]
 fn cancelar_el_acceso_directo_no_crea_nada() {
     let mut rig = Rig::root(
         |engine| {
@@ -1415,8 +1393,6 @@ fn aspecto_del_centro_de_un_paquete_por_url() {
 fn lo_que_no_esta_enchufado_devuelve_un_error_claro() {
     let integration = crate::integration::Integration::system();
     let f = fx();
-    let error = (integration.run_pocketool)(&f.engine, "one", "tools", "hello.cmd").unwrap_err();
-    assert!(error.to_string().contains("No disponible"), "{error}");
     let error =
         (integration.link_pocketool)(&f.engine, "one", "tools", "hello.cmd", "AB", "azul", &[])
             .unwrap_err();
