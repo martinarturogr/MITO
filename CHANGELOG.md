@@ -83,3 +83,11 @@ el proyecto sigue [SemVer](https://semver.org/lang/es/).
   de credenciales; `run` y `host-run` piden las credenciales del portal con un diálogo
   nativo; el bootstrap detecta el proxy, ofrece guardarlo y permite entrar en el portal
   desde la consola. Las credenciales nunca se guardan ni se registran.
+- F10: Pocketools con paridad del original. `mito-engine::pocketools` (orígenes en
+  `config.properties`, snapshots locales y por Git sin checkout, hooks ni filtros,
+  publicación con respaldo, autoría de paquetes y comandos, revisión, commit y push con
+  `git.exe`, ejecución con el entorno del profile en un Job Object), la pestaña de MITO y
+  los accesos directos de comandos (`mitow.exe pocketool-run`), el comando
+  `pocketool-run` y, en la interfaz, el botón «Pocketools» con la lista de paquetes, el
+  alta, el editor de comandos (editor multilínea con números de línea), la revisión de
+  Git y el centro de comandos de cada paquete.

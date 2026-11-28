@@ -55,12 +55,12 @@ Fuente: `core/app/mito/*.py` (sin `__init__.py`). Líneas = saltos de línea de 
 | `operation.py` | 110 | Progreso y cancelación cooperativa de la operación en curso | mito-core (`operation`) | F1 | ✅ |
 | `path_limit.py` | 44 | Protección MAX_PATH para la raíz portable en Windows | mito-core (`path_limit`) | F5 | ✅ |
 | `persistence.py` | 101 | Persiste directorios y archivos bajo un único home y reconstruye enlaces | mito-core (`persistence`) + mito-win (`links`) | F1 | ✅ |
-| `pocketool_authoring.py` | 269 | Fuentes Pocketool de usuario; guardar nunca ejecuta comandos | mito-engine | F10 | ⬜ |
-| `pocketool_editor_ui.py` | 453 | Diálogos de autoría de Pocketools | mito-tui | F10 | ⬜ |
-| `pocketool_execution.py` | 184 | Resuelve comandos instalados al lanzar y activa el profile | mito-engine | F10 | ⬜ |
-| `pocketool_git.py` | 199 | Operaciones Git explícitas en el repositorio de Pocketools | mito-engine | F10 | ⬜ |
-| `pocketools.py` | 194 | Paquetes de scripts compartidos: snapshots validados, sin hooks | mito-engine | F10 | ⬜ |
-| `pocketools_ui.py` | 113 | Diálogo Textual de Pocketools | mito-tui | F10 | ⬜ |
+| `pocketool_authoring.py` | 269 | Fuentes Pocketool de usuario; guardar nunca ejecuta comandos | mito-engine (`pocketools::authoring`) | F10 | ✅ |
+| `pocketool_editor_ui.py` | 453 | Diálogos de autoría de Pocketools | mito-tui (`dialogs::pocketools`: `PocketoolsFlow` con sus pantallas y `widgets::text_area`) | F10 | ✅ |
+| `pocketool_execution.py` | 184 | Resuelve comandos instalados al lanzar y activa el profile | mito-engine (`pocketools::execution`), mito-terminal (`pocketool`: pestaña), mito-desktop (`shortcuts::pocketool_link` y migración) y `pocketool-run` | F10 | ✅ |
+| `pocketool_git.py` | 199 | Operaciones Git explícitas en el repositorio de Pocketools | mito-engine (`pocketools::git`, con `git.exe`) | F10 | ✅ |
+| `pocketools.py` | 194 | Paquetes de scripts compartidos: snapshots validados, sin hooks | mito-engine (`pocketools`; `ConfigPocketools` es la extensión predeterminada) | F10 | ✅ |
+| `pocketools_ui.py` | 113 | Diálogo Textual de Pocketools | mito-tui (`dialogs::pocketools`) | F10 | ✅ |
 | `processes.py` | 147 | Tiempo de vida de procesos Windows; los comandos no heredan handles | mito-engine (`launch`, flags de creación); `mito-win::jobs` y `mito::jobs` (`--owned`, `--coupled`) en F8; `ProcessHandle` y pipes en F12 | F4 / F8 / F12 | 🟨 |
 | `profile_files.py` | 399 | Archivos de configuración elegidos a mano en la tabla files del profile | mito-engine | F11 | ⬜ |
 | `profile_files_ui.py` | 188 | Diálogo Textual para elegir archivos de configuración del profile | mito-tui | F11 | ⬜ |
@@ -83,7 +83,7 @@ Fuente: `core/app/mito/*.py` (sin `__init__.py`). Líneas = saltos de línea de 
 | `terminal_branding.py` | 139 | Copia con marca MITO del ejecutable privado de Windows Terminal | mito-terminal (`branding`) + mito-win (`resources`) | F5 | ✅ |
 | `terminal_identity.py` | 142 | Identidad explícita en barra de tareas para ventanas de Terminal | mito-terminal (`identity`) + mito-win (`taskbar`) | F5 | ✅ |
 | `transfer.py` | 402 | Descargas, hashes y validación de transferencias de componentes | mito-transfer (`download`, `hash`, `naming`, `web`) | F2 | ✅ |
-| `ui.py` | 1952 | Interfaz Textual principal y diálogos de componentes | mito-tui (`app`, `dialogs`, `model`, `worker`, `integration`) | F6 y F8 (host, accesos, Extensiones, Protocolos y Host · ✓/✗) y F9 (INTERNET); sin Pocketools, MCP, actualizar MITO ni «Versiones…»: fases posteriores) | 🟨 |
+| `ui.py` | 1952 | Interfaz Textual principal y diálogos de componentes | mito-tui (`app`, `dialogs`, `model`, `worker`, `integration`) | F6 y F8 (host, accesos, Extensiones, Protocolos y Host · ✓/✗) y F9 (INTERNET) y F10 (Pocketools); sin MCP, actualizar MITO ni «Versiones…»: fases posteriores) | 🟨 |
 | `update_checks.py` | 31 | Comprobaciones diarias persistentes de actualización, incluidas las fallidas | mito-catalog (`checks`) | F3 `daily`; F11 consultas de MITO | 🟨 |
 | `versions.py` | 324 | Versiones previas de componentes desde histórico Git y autoupdate | mito-core | F11 | ⬜ |
 
@@ -123,9 +123,9 @@ Nº de tests = líneas que contienen `def test_` (incluye `async def`), en `core
 | `test_open_with.py` | 9 | F8 | `mito-desktop::open_with` (rama de prueba de HKCU) | ✅ |
 | `test_path_limit.py` | 4 | F5 | `mito-core::path_limit` (3); 1 compara PowerShell con Python ➖ | ✅ |
 | `test_persistence_locations.py` | 2 | F1 | `mito-core::persistence` (2) | ✅ |
-| `test_pocketool_authoring.py` | 25 | F10 |  | ⬜ |
-| `test_pocketool_ui.py` | 7 | F10 |  | ⬜ |
-| `test_pocketools.py` | 4 | F10 |  | ⬜ |
+| `test_pocketool_authoring.py` | 25 | F10 | `mito-engine/tests/pocketools` (22, con repositorios Git reales servidos por `git http-backend` local), `mito-desktop::shortcuts::pocketools` y `mito-terminal::pocketool` (los 3 de accesos y pestaña) | ✅ |
+| `test_pocketool_ui.py` | 7 | F10 | `mito-tui::dialogs::pocketools::tests` (los 7) y `app::tests_f10` | ✅ |
+| `test_pocketools.py` | 4 | F10 | `mito-engine/tests/pocketools` (los 4) | ✅ |
 | `test_processes.py` | 1 | F4 | `mito::jobs` (3, con Job real) | ✅ |
 | `test_profile_transfer.py` | 16 | F11 |  | ⬜ |
 | `test_protocols.py` | 12 | F8 | `mito-desktop::protocols` (rama de prueba de HKCU), con la corrección del respaldo del ADR 0013 | ✅ |
@@ -175,7 +175,7 @@ Fuente: subparsers de `core/app/mito/__main__.py`. Incluye el comando oculto `mc
 | `mito app-shortcut <installation> --profile [--badge] [--color] [--shortcut] [--coupled]` | F8 | ✅ |
 | `mito shortcut --profile [--badge] [--color]` | F8 | ✅ |
 | `mito host-run --profile …` | F8 | ✅ |
-| `mito pocketool-run --profile --package --entry` | F10 | ⬜ |
+| `mito pocketool-run --profile --package --entry` | F10 | ✅ |
 | `mito mcp-server --pipe --owner --session` (oculto) | F12 | ⬜ |
 | `mito release [mayor\|minor\|hotfix] [--local] [--output]` | F11 | ⬜ |
 
@@ -241,7 +241,7 @@ Formatos que la versión Rust debe leer y escribir de forma compatible.
 - **Marca del Terminal**: si `YitoTerminal.exe` no puede reconstruirse se usa `WindowsTerminal.exe` con un aviso en el log.
 - **Límite de ruta**: cuenta unidades UTF-16 y recorta `\` y `/` finales; se comprueba antes de «no disponible» para que `ui` quede bloqueado como en el original.
 - **Interfaz de texto (F6)** (ADR 0011): ratatui en lugar de Textual; mismas etiquetas, ids, orden de foco, colores y atajos, pero bordes y animaciones distintos. Los reportes del hilo, el reloj (`tick(now)`) y las entradas son los únicos puntos de entrada de `App`, lo que permite probarla sin terminal.
-- **Oculto hasta su fase**: Pocketools, MCP, «Actualizar MITO», el selector «Proceso», exportar/importar y archivos de configuración de «Gestionar profile». «Versiones…» pasa a F11.
+- **Oculto hasta su fase**: MCP, «Actualizar MITO», el selector «Proceso», exportar/importar y archivos de configuración de «Gestionar profile». «Versiones…» pasa a F11.
 - **«Abrir» sin entradas de aplicación** no falla (el original leía `result[2]`); `Esc` con el diálogo de progreso o de paso largo abierto no cambia de página.
 - **Ocupado**: quedan activos «Copiar log», «Manifiesto», «Abrir Home», «Buscar e instalar…» e «Inicio · Instalados»/«Volver a Inicio» (el original los atendía en el manejador pero `begin` los deshabilitaba).
 - **Catálogo**: Intro (o un clic) sobre la fila con el cursor la selecciona; Textual resaltaba la primera fila al rellenar la tabla. Tras una acción que recarga el catálogo la selección vuelve a vaciarse, como `filter_catalog`.
@@ -257,3 +257,5 @@ Formatos que la versión Rust debe leer y escribir de forma compatible.
 - **Correcciones de red (F9)**: el diálogo de credenciales y `intercept` muestran o registran el motivo real de un error de configuración del portal (HTTPS obligatorio, otro origen), en vez de un mensaje genérico o nada; la configuración de red inválida es un error con mensaje y el sondeo silencioso no lo repite; `*.dominio` vale en `no_proxy`; el origen del formulario se compara normalizado (mayúsculas y puerto por defecto); la sonda de un proxy candidato no aplica las exclusiones del sistema; un `value` sin valor es `""` y el valor publicado de un campo de contraseña no se envía.
 - **`intercept`** comprueba primero si el portal está activado: sin portal no hace ninguna petición al lanzar una aplicación (el original sondeaba Internet en cada lanzamiento).
 - **Proxy del bootstrap**: «MITO no puede usarla» en lugar de «Python no puede usarla» para el proxy NTLM/Kerberos (`reqwest` tampoco las admite); si no se guarda la configuración, el proxy detectado se usa solo para las descargas de esa preparación (no se exporta a variables de entorno); el origen PAC se muestra como «script PAC» sin su URL; el guardado usa el editor de configuración (saltos de línea LF y validación de todas las claves).
+- **Pocketools (F10)**: los accesos directos lanzan `mitow.exe pocketool-run` y su registro lleva `"launcher": "mitow"` (los registros `"pythonw"` del original los migra F11); la migración de accesos antiguos de Windows Terminal se hace al preparar la terminal desde el binario (`mito-terminal` no depende de `mito-desktop`). El clon lee los blobs con un único `git cat-file --batch` en lugar de un proceso por archivo. Los remotos de Git deben ser HTTP/HTTPS, como en el original.
+- **Correcciones de Pocketools (F10)**: una clave `pocketool.` inválida ya no rompe el entorno de todos los profiles (se ignora y se registra); la búsqueda de Git salta componentes con rutas no portables; el entorno de Git se limpia igual en el snapshot y en la autoría; la publicación reintenta si el antivirus bloquea el `rename`; `core/staging` se crea si falta; el lanzador `.cmd` se escribe de forma atómica; la ruta registrada de un acceso se compara sin mayúsculas (también para aplicaciones y host); la migración aísla cada registro y un registro corrupto cuenta como vacío; con HEAD separado, un nombre no UTF-8 o un fallo de limpieza del clon, Git da un mensaje útil; leer un script inexistente dice «No existe»; los errores al abrir los diálogos se muestran en el diálogo, `busy` no se queda atascado y los errores de validación no se registran como incidencias.
