@@ -31,6 +31,16 @@ type ChooseFolder = Box<dyn Fn(&Path, Translate<'_>) -> Result<Option<PathBuf>> 
 /// Lanza una aplicación del host: motor, profile, identidad, argumentos y si va acoplada.
 type LaunchHost = Box<dyn Fn(&Engine, &str, &str, &[String], bool) -> Result<i32> + Send + Sync>;
 
+/// Lanza un comando de Pocketools en una pestaña de MITO: motor, profile, paquete y
+/// archivo del comando.
+type RunPocketool = Box<dyn Fn(&Engine, &str, &str, &str) -> Result<()> + Send + Sync>;
+/// Crea el acceso directo de un comando de Pocketools y devuelve su ruta: motor, profile,
+/// paquete, archivo, letras del icono, color y argumentos.
+type LinkPocketool =
+    Box<dyn Fn(&Engine, &str, &str, &str, &str, &str, &[String]) -> Result<PathBuf> + Send + Sync>;
+/// Abre una carpeta en el Explorador.
+type OpenFolder = Box<dyn Fn(&Path) -> std::io::Result<()> + Send + Sync>;
+
 /// Comprueba Internet: `(¿hay Internet?, ¿hay red local?)`. Con `true` registra el fallo de
 /// red como `network.check`.
 type CheckNetwork = Box<dyn Fn(&Layout, bool) -> Result<(bool, bool)> + Send + Sync>;
@@ -95,6 +105,12 @@ pub struct Integration {
     pub launch_host: LaunchHost,
     /// Comprobación, diagnóstico y autenticación de red (botón INTERNET).
     pub network: NetworkPort,
+    /// Lanzamiento de un comando de Pocketools en una pestaña de MITO (F10).
+    pub run_pocketool: RunPocketool,
+    /// Acceso directo de un comando de Pocketools (F10).
+    pub link_pocketool: LinkPocketool,
+    /// Abre una carpeta en el Explorador (F10).
+    pub open_folder: OpenFolder,
 }
 
 impl std::fmt::Debug for Integration {
@@ -126,8 +142,26 @@ impl Integration {
                 host_apps::launch(engine, profile, identity, arguments, coupled, false)
             }),
             network: NetworkPort::system(),
+            // TODO(F10): enchufar la función real que lanza el comando de Pocketools en
+            // una pestaña (el `launch` de pocketool de `mito_terminal`).
+            run_pocketool: Box::new(|_, _, _, _| Err(unavailable("lanzar en una pestaña"))),
+            // TODO(F10): enchufar `mito_desktop::shortcuts::pocketool_link`.
+            link_pocketool: Box::new(|_, _, _, _, _, _, _| {
+                Err(unavailable("acceso directo de Pocketools"))
+            }),
+            open_folder: Box::new(|folder| {
+                std::process::Command::new("explorer.exe")
+                    .arg(folder)
+                    .spawn()
+                    .map(drop)
+            }),
         }
     }
+}
+
+/// Error de una función de Pocketools que aún no está enchufada.
+fn unavailable(what: &str) -> Error {
+    Error::untranslated(format!("No disponible: {what}"))
 }
 
 impl Default for Integration {
@@ -303,7 +337,19 @@ pub(crate) mod testing {
         pub folders: Arc<Mutex<VecDeque<Option<PathBuf>>>>,
         /// Lanzamientos del host: `(profile, identidad, argumentos, acoplado)`.
         pub launched: Launches,
+        /// Comandos de Pocketools lanzados en una pestaña: `(profile, paquete, archivo)`.
+        pub runs: Arc<Mutex<Vec<(String, String, String)>>>,
+        /// Accesos de Pocketools pedidos: `(profile, paquete, archivo, letras, color,
+        /// argumentos)`.
+        pub links: Arc<Mutex<Vec<PocketoolLink>>>,
+        /// Carpetas que se pidió abrir en el Explorador.
+        pub opened: Arc<Mutex<Vec<PathBuf>>>,
+        /// Mientras sea `true`, abrir una carpeta espera (para probar «ocupado»).
+        pub hold_folder: Arc<AtomicBool>,
     }
+
+    /// Un acceso directo de Pocketools pedido a la integración falsa.
+    pub type PocketoolLink = (String, String, String, String, String, Vec<String>);
 
     /// Integración de prueba: escritorio y `AppData` temporales, rama de registro dada y
     /// los selectores falsos de `fakes`.
@@ -319,6 +365,11 @@ pub(crate) mod testing {
         let files = Arc::clone(&fakes.files);
         let folders = Arc::clone(&fakes.folders);
         let launched = Arc::clone(&fakes.launched);
+        let runs = Arc::clone(&fakes.runs);
+        let links = Arc::clone(&fakes.links);
+        let opened = Arc::clone(&fakes.opened);
+        let hold_folder = Arc::clone(&fakes.hold_folder);
+        let desktop_for_links = desktop.clone();
         Integration {
             desktop: Box::new(move || Ok(desktop.clone())),
             host: Box::new(move || Ok(host.clone())),
@@ -336,6 +387,42 @@ pub(crate) mod testing {
                 Ok(0)
             }),
             network: fakes.network.port(),
+            run_pocketool: Box::new(move |_, profile, package, filename| {
+                runs.lock().unwrap().push((
+                    profile.to_owned(),
+                    package.to_owned(),
+                    filename.to_owned(),
+                ));
+                Ok(())
+            }),
+            link_pocketool: Box::new(
+                move |_, profile, package, filename, badge, color, arguments| {
+                    links.lock().unwrap().push((
+                        profile.to_owned(),
+                        package.to_owned(),
+                        filename.to_owned(),
+                        badge.to_owned(),
+                        color.to_owned(),
+                        arguments.to_vec(),
+                    ));
+                    Ok(desktop_for_links.join(format!("{profile} - {package}-{filename}.lnk")))
+                },
+            ),
+            open_folder: Box::new(move |folder| {
+                while hold_folder.load(Ordering::SeqCst) {
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+                opened.lock().unwrap().push(folder.to_path_buf());
+                Ok(())
+            }),
         }
+    }
+
+    /// Integración de prueba de Pocketools: no toca el escritorio, el registro ni el
+    /// Explorador (la rama del registro que lleva nunca se abre).
+    pub fn pocketools(desktop: &Path, fakes: &Fakes) -> Integration {
+        let host = HostRoots::new(desktop.join("Roaming"), desktop.join("Local"));
+        let classes = Classes::under(r"Software\MITO-tests\pocketools-sin-usar");
+        integration(desktop, &host, &classes, fakes)
     }
 }
